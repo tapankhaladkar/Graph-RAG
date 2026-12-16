@@ -8,7 +8,7 @@ deprecation table over official migration docs and older tutorials.
 | Tier | Source | Store | Built by |
 |------|--------|-------|----------|
 | 1 | curated deprecation table (`data/curated/api_status.yaml`) + PyPI release metadata | quad store | `src/ingest_curated.py`, `src/ingest_pypi.py` |
-| 2 | official migration pages (`data/docs/*.md`) | quad store | `src/ingest_docs.py` |
+| 2 | official migration pages as PDFs (`data/docs/`) | Chroma | `src/ingest_pdfs.py` |
 | 3 | old tutorials as PDFs (`data/pdfs/`) | Chroma | `src/ingest_pdfs.py` |
 
 ## Setup
@@ -40,6 +40,6 @@ into the folder shown, then run `python -m src.build_index`.
 
 - **M1a** `src/quadstore.py` — the quad store
 - **M1b** `src/ingest_pypi.py`, `src/ingest_curated.py` — Tier 1
-- **M2** `src/ingest_docs.py`, `src/ingest_pdfs.py` — Tiers 2 and 3
+- **M2** `src/ingest_pdfs.py`, `src/build_index.py` — Tiers 2 and 3
 - **M3** `src/retrieval.py`, `src/prompt.py`, `src/ask.py` — answering
 - **M4** `eval/questions.yaml`, `eval/run_eval.py` — plain RAG vs tiered
