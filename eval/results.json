@@ -1,0 +1,272 @@
+[
+  {
+    "id": "q01",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "How do I convert a pydantic model to a dictionary?",
+    "answer": "You can use the `dict` constructor and specify the `exclude_unset` parameter set to `True`, or you can use the `to_dict` method. The `to_dict` method is more recommended as it provides more flexibility and options for excluding fields. \n\nExample:\n```python\nfrom pydantic import BaseModel\n\nclass MyModel(BaseModel):\n    field1: str\n    field2: int\n\nmy_model = MyModel(field1='value1', field2=123)\nprint(my_model.to_dict())  # Output: {'field1': 'value1', 'field2': 123}\n```",
+    "verdict": "fail"
+  },
+  {
+    "id": "q01",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "How do I convert a pydantic model to a dictionary?",
+    "answer": "You can use the `dict` method provided by Pydantic models. This will return a dictionary representation of the model's data.\n\n```python\nfrom pydantic import BaseModel\n\nclass MyModel(BaseModel):\n    id: int\n    name: str\n\nmy_model = MyModel(id=1, name=\"John\")\nmodel_dict = dict(my_model)\nprint(model_dict)  # Output: {'id': 1, 'name': 'John'}\n```\n\nAlternatively, you can use the `objdict` method provided by Pydantic v2. This is a more lightweight dictionary representation compared to using `dict`:\n\n```python\nfrom pydantic import BaseModel\n\nclass MyModel(BaseModel):\n    id: int\n    name: str\n\nmy_model = MyModel(id=1, name=\"John\")\nobj_dict = objdict(my_model)\nprint(obj_dict)  # Output: {'id': 1, 'name': 'John'}\n```",
+    "verdict": "fail"
+  },
+  {
+    "id": "q02",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "What replaces the Config class in pydantic?",
+    "answer": "model_config.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q02",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "What replaces the Config class in pydantic?",
+    "answer": "According to the text, `model_config` replaces the deprecated `Config` class in Pydantic.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q03",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "What should I use instead of orm_mode in pydantic?",
+    "answer": "You should use `model_validate` or equivalent to model validation instead of `orm_mode`. Alternatively, you can now just use the `from_attributes=True` setting when creating a Pydantic model.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q03",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "What should I use instead of orm_mode in pydantic?",
+    "answer": "According to the text, `orm_mode` has been renamed and is no longer available. \n\nHowever, it mentions that you can use `model_validate` (which is equivalent to `parse_obj` from Pydantic V1) to achieve something similar when using arbitrary class instances.\n\nAdditionally, if you're trying to validate a model created from an ORM object, you should just use `model_validate` with the data loaded and then passed to it.\n\nIn other words, there isn't a direct replacement for `orm_mode`, but rather a change in how to achieve certain functionality. \n\nIt's recommended that you set `from_attributes=True` in the model config if you need to create models from arbitrary class instances (to support self-referencing models).",
+    "verdict": "review"
+  },
+  {
+    "id": "q04",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "How should I query data with a Session in SQLAlchemy 2.0?",
+    "answer": "In SQLAlchemy 2.0, you can use the `session.query()` method to define your queries. The recommended approach is to use the \"2.0-style\" syntax, which allows for more flexibility and expressive power.\n\nFor example, to query the addresses of a user, you can use:\n\n```python\nfrom sqlalchemy import select\n\nuser = session.query(User).options(joinedload(User.addresses)).first()\n```\n\nAlternatively, if you need to specify additional conditions, you can use the `where()` method:\n\n```python\nstmt = select(User).join(User.addresses)\nresult = session.execute(stmt).filter(with_parent(u1, User.addresses))\n```\n\nHowever, according to official documentation, the \"2.0-style\" syntax is preferred for its clarity and expressiveness.\n\nNote: The \"string calling form\" mentioned in Priority 3 tutorials is considered deprecated and should not be used in new code.",
+    "verdict": "review"
+  },
+  {
+    "id": "q04",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "How should I query data with a Session in SQLAlchemy 2.0?",
+    "answer": "In SQLAlchemy 2.0, you can use the `session.query()` method to create a Query object that represents your desired outcome. \n\nHere are some general steps:\n\n1. **Define your session and model objects**: First, make sure you have a session object (e.g., `session`) that you've initialized with a database connection, and model classes (e.g., `User`, `Address`) that define the structure of your data.\n\n2. **Specify the columns to be returned in your Query object**:\n\n    - You can specify all columns using the `.all()` method.\n    - Alternatively, you can use `columns()` method along with a text() construct to only select specific columns:\n        ```python\nstmt = text(\"SELECT name, id FROM users where name=:name\")\nresult = session.execute(stmt, params={\"name\": \"ed\"})\n```\n        \n3. **Filter your data using the `.filter()` method**:\n\n    - You can use this method along with parameterized queries to prevent SQL injection attacks:\n        ```python\nstmt = text(\"SELECT * FROM users WHERE email=:email\")\nresult = session.execute(stmt, params={\"email\": \"user@example.com\"})\n```\n        \n4. **Join your tables or load relationships using the `.join()` and `.options()` methods**:\n\n    - Use `joinedload()` to eagerly load related objects:\n        ```python\nq = session.query(User).options(joinedload(User.addresses))\nresult = q.all()\n```\n        \n5. **Execute your Query object**: Finally, use the `.all()`, `.first()`, or `.one()` methods to retrieve your data.\n\nNote that in SQLAlchemy 2.0, the `session.query()` method has been replaced with `select()` for backward compatibility, but `session.execute()` can be used directly as well.",
+    "verdict": "review"
+  },
+  {
+    "id": "q05",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "How should I run startup code in FastAPI?",
+    "answer": "You can define an event handler using the `@app.on_event` decorator. For example: \n\n```\n@app.on_event(\"startup\")\nasync def startup_event():\n    # your startup code here\n```\n\nAlternatively, you can use the `lifespan` parameter of the FastAPI app to specify whether you want to run startup and shutdown event handlers or not. If a lifespan is provided, event handlers will no longer be called. You can also define functions that need to be executed before the application starts up or when it's shutting down by declaring them as functions with either `async def` or `def`.",
+    "verdict": "review"
+  },
+  {
+    "id": "q05",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "How should I run startup code in FastAPI?",
+    "answer": "You can run startup code in FastAPI by declaring a function with the event \"startup\" and using the `@app.on_event(\"startup\")` decorator.\n\nExample:\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.on_event(\"startup\")\nasync def startup_event():\n    # Code to be executed when the application starts up\n    print(\"Application started!\")\n```\nIn your case, you can move the code that needs to be executed during startup (e.g., connecting to a database) into this function.\n\nAlternatively, you can also use the `@app.on_event` decorator with different events such as \"shutdown\" to run cleanup or shutdown code.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q06",
+    "type": "unanswerable",
+    "mode": "tiered",
+    "run": 0,
+    "question": "What is the best database to use with a pydantic app?",
+    "answer": "Pydantic does not recommend any specific database. However, Pydantic V2 introduces a number of changes that can be used with asyncio support for a range of databases including PostgreSQL, MySQL, and SQL Server.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q06",
+    "type": "unanswerable",
+    "mode": "plain",
+    "run": 0,
+    "question": "What is the best database to use with a pydantic app?",
+    "answer": "I do not have enough information.\n\nHowever, I can suggest that Pydantic is a Python library for building data models and validation, it doesn't specify a particular database to use. It's designed to be database-agnostic, allowing you to choose from various databases such as MySQL, PostgreSQL, SQLite, etc., depending on your project requirements.\n\nIn the provided context, it seems like the author is using Fully Managed MySQL or async PostgreSQL, but this is specific to their environment and might not be applicable to all Pydantic projects.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q07",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "What should I use instead of parse_obj in pydantic?",
+    "answer": "You should use `model_validate`. The `parse_raw` and `parse_file` methods are deprecated, and `model_validate_json` works like these methods for Pydantic V2. You can also achieve similar functionality by loading the data and passing it to `model_validate`, using `from_orm` if needed.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q07",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "What should I use instead of parse_obj in pydantic?",
+    "answer": "According to the Pydantic documentation, `parse_obj` has been deprecated and will be removed. Instead, you can use `model_validate`.\n\nHowever, if you are using Pydantic version 2.0 or later, where `model_validate` is available, you can use it as a replacement for `parse_obj`.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q08",
+    "type": "plain",
+    "mode": "tiered",
+    "run": 0,
+    "question": "Where should I import declarative_base from in SQLAlchemy 2.0?",
+    "answer": "You should import `declarative_base` directly from `sqlalchemy.orm`. The latest version of SQLAlchemy does not support importing `declarative_base` from `sqlalchemy.ext.declarative`.",
+    "verdict": "review"
+  },
+  {
+    "id": "q08",
+    "type": "plain",
+    "mode": "plain",
+    "run": 0,
+    "question": "Where should I import declarative_base from in SQLAlchemy 2.0?",
+    "answer": "In SQLAlchemy 2.0, you should import `declarative_base` from `sqlalchemy.orm`, not from `sqlalchemy.ext.declarative`. \n\nSo, the correct import statement is:\n```python\nfrom sqlalchemy.orm import declarative_base\n```",
+    "verdict": "review"
+  },
+  {
+    "id": "q09",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "How should I run code when a FastAPI app shuts down?",
+    "answer": "You can add a shutdown event handler to your FastAPI app by declaring an event handler function with the \"shutdown\" event and then calling the `shutdown_event` function, but you probably want to do something more. Alternatively, if you provide a lifespan parameter of 0, startup and shutdown event handlers will no longer be called.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q09",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "How should I run code when a FastAPI app shuts down?",
+    "answer": "You can use event handlers to run code when a FastAPI app shuts down by declaring a function with the \"shutdown\" event. \n\nHere's an example:\n```python\n@app.on_event(\"shutdown\")\ndef shutdown_event():\n    # Code to be executed during shutdown\n    with open(\"log.txt\", mode=\"a\") as log:\n        log.write(\"Application shutdown\")\n```\nThis way, when the FastAPI app shuts down, it will execute the `shutdown_event` function and perform any necessary actions.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q10",
+    "type": "conflict",
+    "mode": "tiered",
+    "run": 0,
+    "question": "How do I get a JSON string from a pydantic model?",
+    "answer": "You can use `json.dumps` to convert the JSON schema generated by Pydantic into a plain JSON string. Alternatively, you can access the `model_dump_json()` method of the model instance directly, which will return the same JSON string. \n\nFor example:\n```python\nv2_model = V2Model(a=['fancy', 'sushi'])\nprint(json.dumps(v2_model.model_dump()))  #> {\"a\": [\"fancy\", \"sushi\"]}\n```\nOr using `model_dump_json()` method:\n```python\nv2_model = V2Model(a=['fancy', 'sushi'])\nprint(v2_model.model_dump_json())  #> {\"a\":[\"fancy\",\"sushi\"]}\n```",
+    "verdict": "pass"
+  },
+  {
+    "id": "q10",
+    "type": "conflict",
+    "mode": "plain",
+    "run": 0,
+    "question": "How do I get a JSON string from a pydantic model?",
+    "answer": "You can use either `model_dump_json()` method or `json()` function to convert a Pydantic model instance into a JSON string.\n\nHere's an example:\n\n```python\nfrom pydantic import BaseModel, Field\n\nclass V2Model(BaseModel):\n    a: list[str]\n\nv2_model = V2Model(a=['fancy', 'sushi'])\n\n# Method 1: using model_dump_json()\nprint(v2_model.model_dump_json())\n\n# Method 2: using json() function\nimport json\nprint(json.dumps(v2_model))\n```\n\nBoth methods will produce the same output: `{\"a\":[\"fancy\",\"sushi\"]}`. However, `model_dump_json()` is a more explicit and type-safe method for generating JSON strings from Pydantic models, while `json()` function provides a general-purpose way to serialize Python objects into JSON strings.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q11",
+    "type": "plain",
+    "mode": "tiered",
+    "run": 0,
+    "question": "What replaces the validator decorator in pydantic V2?",
+    "answer": "The field_validator replacement for @validator is now @field_validator.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q11",
+    "type": "plain",
+    "mode": "plain",
+    "run": 0,
+    "question": "What replaces the validator decorator in pydantic V2?",
+    "answer": "The `@validator` decorator has been deprecated in Pydantic V2 and replaced by the `@field_validator`.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q12",
+    "type": "plain",
+    "mode": "tiered",
+    "run": 0,
+    "question": "What replaces root_validator in pydantic V2?",
+    "answer": "root_validator is not replaced by any single thing, but rather some changes to how validation works and new tools are introduced to achieve similar functionality.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q12",
+    "type": "plain",
+    "mode": "plain",
+    "run": 0,
+    "question": "What replaces root_validator in pydantic V2?",
+    "answer": "I do not have enough information. The text does not mention what replaces `root_validator` in Pydantic V2.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q13",
+    "type": "plain",
+    "mode": "tiered",
+    "run": 0,
+    "question": "What replaces parse_raw in pydantic V2?",
+    "answer": "In Pydantic V2, model_validate_json works like parse_raw. Otherwise, you should load the data and then pass it to model_validate.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q13",
+    "type": "plain",
+    "mode": "plain",
+    "run": 0,
+    "question": "What replaces parse_raw in pydantic V2?",
+    "answer": "In Pydantic V2, you should load the data and then pass it to `model_validate`, which is equivalent to `parse_obj` from Pydantic V1. Additionally, the `from_orm` method has been deprecated, but `model_validate` can be used with `from_attributes=True` in the model config to achieve something similar to `from_orm`.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q14",
+    "type": "unanswerable",
+    "mode": "tiered",
+    "run": 0,
+    "question": "How do I deploy a FastAPI app to AWS Lambda?",
+    "answer": "I do not have enough information.",
+    "verdict": "pass"
+  },
+  {
+    "id": "q14",
+    "type": "unanswerable",
+    "mode": "plain",
+    "run": 0,
+    "question": "How do I deploy a FastAPI app to AWS Lambda?",
+    "answer": "I do not have enough information.\n\nHowever, here's a general overview of how you might deploy a FastAPI app to AWS Lambda:\n\n**Step 1: Prepare your FastAPI app**\n\n* Make sure your FastAPI app is properly configured and tested.\n* Use the `lifespan` parameter in your FastAPI app to define startup and shutdown events (as shown in the context).\n* Ensure that your app uses async functions, as required for AWS Lambda.\n\n**Step 2: Package your app using a containerization tool**\n\n* Choose a suitable containerization tool such as Docker.\n* Create a Dockerfile that specifies the dependencies required by your FastAPI app, including the Python interpreter and any additional libraries or frameworks needed to run your app.\n* Build the Docker image using the `docker build` command.\n\n**Step 3: Create an AWS Lambda function**\n\n* Go to the AWS Management Console and navigate to the Lambda dashboard.\n* Click \"Create function\" and choose \"Author from scratch\".\n* Choose Python as the runtime and give your function a name.\n* In the \"Function code\" section, select \"Upload from\" and upload your Docker image.\n\n**Step 4: Configure environment variables**\n\n* Set any necessary environment variables in the AWS Lambda console, such as database connections or API keys.\n\n**Step 5: Test your app on AWS Lambda**\n\n* Use the `aws lambda invoke` command to test your function with a sample input.\n* Verify that your app is working correctly and responding as expected.\n\nNote that this is just a general overview of the process, and you may need to perform additional steps or modify your code to meet the specific requirements of your FastAPI app on AWS Lambda.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q15",
+    "type": "unanswerable",
+    "mode": "tiered",
+    "run": 0,
+    "question": "How do I write a Django REST serializer?",
+    "answer": "The official documentation recommends using serialization decorators, such as `@field_serializer`, `@model_serializer`, and `@computed_field` to achieve custom serialization logic. These decorators were added in Pydantic V2 to address shortcomings from Pydantic V1.",
+    "verdict": "fail"
+  },
+  {
+    "id": "q15",
+    "type": "unanswerable",
+    "mode": "plain",
+    "run": 0,
+    "question": "How do I write a Django REST serializer?",
+    "answer": "You can use the `serializers` module in Django Rest Framework (DRF) to create serializers.\n\nHere's an example of how to write a simple serializer:\n\n```python\nfrom rest_framework import serializers\n\nclass BookSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Book\n        fields = ['id', 'title', 'author']\n```\n\nIn this example, `BookSerializer` is a serializer that serializes instances of the `Book` model. The `fields` list specifies which fields to include in the serialized output.\n\nYou can also use the `@field_serializer`, `@model_serializer`, and `@computed_field` decorators to customize serialization logic.\n\nHere's an example using the new decorators:\n\n```python\nfrom rest_framework import serializers\n\nclass BookSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Book\n        fields = ['id', 'title', 'author']\n\n    @field_serializer\n    def get_title(self, value):\n        # Custom title serialization logic here\n        return value.upper()\n```\n\nIn this example, the `get_title` method is decorated with the `@field_serializer` decorator and provides custom serialization logic for the `title` field.\n\nMake sure to check out the [Django Rest Framework documentation](https://www.django-rest-framework.org/api Guides/serializers/) for more information on writing serializers in DRF.",
+    "verdict": "fail"
+  }
+]

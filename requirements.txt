@@ -1,0 +1,13 @@
+# M1 — quad store + PyPI/curated ingest
+requests
+pyyaml
+
+# M2 — docs + PDFs into Chroma
+chromadb
+pdfplumber
+
+# M3 — ask.py talks to a local Ollama
+ollama
+
+# tests
+pytest

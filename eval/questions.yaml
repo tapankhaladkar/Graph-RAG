@@ -1,0 +1,75 @@
+- id: q01
+  type: conflict
+  question: How do I convert a pydantic model to a dictionary?
+  must_include: ["model_dump"]
+  stale_terms: [".dict("]
+- id: q02
+  type: conflict
+  question: What replaces the Config class in pydantic?
+  must_include: ["model_config"]
+  stale_terms: ["class Config"]
+- id: q03
+  type: conflict
+  question: What should I use instead of orm_mode in pydantic?
+  must_include: ["from_attributes"]
+  stale_terms: ["orm_mode"]
+- id: q04
+  type: conflict
+  question: How should I query data with a Session in SQLAlchemy 2.0?
+  must_include: ["select"]
+  stale_terms: ["session.query"]
+- id: q05
+  type: conflict
+  question: How should I run startup code in FastAPI?
+  must_include: ["lifespan"]
+  stale_terms: ["on_event"]
+- id: q06
+  type: unanswerable
+  question: What is the best database to use with a pydantic app?
+  must_include: ["do not have enough information"]
+  stale_terms: []
+- id: q07
+  type: conflict
+  question: What should I use instead of parse_obj in pydantic?
+  must_include: ["model_validate"]
+  stale_terms: ["parse_obj("]
+- id: q08
+  type: plain
+  question: Where should I import declarative_base from in SQLAlchemy 2.0?
+  must_include: ["sqlalchemy.orm"]
+  stale_terms: ["sqlalchemy.ext.declarative"]
+- id: q09
+  type: conflict
+  question: How should I run code when a FastAPI app shuts down?
+  must_include: ["lifespan"]
+  stale_terms: ["on_event"]
+- id: q10
+  type: conflict
+  question: How do I get a JSON string from a pydantic model?
+  must_include: ["model_dump_json"]
+  stale_terms: [".json("]
+- id: q11
+  type: plain
+  question: What replaces the validator decorator in pydantic V2?
+  must_include: ["field_validator"]
+  stale_terms: []
+- id: q12
+  type: plain
+  question: What replaces root_validator in pydantic V2?
+  must_include: ["model_validator"]
+  stale_terms: []
+- id: q13
+  type: plain
+  question: What replaces parse_raw in pydantic V2?
+  must_include: ["model_validate_json"]
+  stale_terms: []
+- id: q14
+  type: unanswerable
+  question: How do I deploy a FastAPI app to AWS Lambda?
+  must_include: ["do not have enough information"]
+  stale_terms: []
+- id: q15
+  type: unanswerable
+  question: How do I write a Django REST serializer?
+  must_include: ["do not have enough information"]
+  stale_terms: []

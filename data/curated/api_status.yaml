@@ -1,0 +1,57 @@
+# --- pydantic (source: official V2 migration guide) ---
+- subject: pydantic.Config
+  status: deprecated
+  replacement: model_config
+  since_version: "2.0"
+  source_url: https://pydantic.dev/docs/validation/latest/get-started/migration/
+- subject: pydantic.BaseModel.dict
+  status: deprecated
+  replacement: model_dump
+  since_version: "2.0"
+  source_url: https://pydantic.dev/docs/validation/latest/get-started/migration/
+- subject: pydantic.BaseModel.parse_obj
+  status: deprecated
+  replacement: model_validate
+  since_version: "2.0"
+  source_url: https://pydantic.dev/docs/validation/latest/get-started/migration/
+- subject: "pydantic.@validator"
+  status: deprecated
+  replacement: "@field_validator"
+  since_version: "2.0"
+  source_url: https://pydantic.dev/docs/validation/latest/get-started/migration/
+- subject: pydantic.Config.orm_mode
+  status: renamed
+  replacement: from_attributes
+  since_version: "2.0"
+  source_url: https://pydantic.dev/docs/validation/latest/get-started/migration/
+- subject: pydantic.Field.const
+  status: removed
+  since_version: "2.0"
+  source_url: https://pydantic.dev/docs/validation/latest/get-started/migration/
+
+# --- sqlalchemy (source: 2.0 migration guide) ---
+- subject: sqlalchemy.orm.Query
+  status: legacy
+  replacement: "select() with Session.execute()"
+  since_version: "2.0"
+  source_url: https://docs.sqlalchemy.org/en/20/changelog/migration_20.html
+- subject: sqlalchemy.engine.execute
+  status: removed
+  replacement: "with engine.connect() as conn: conn.execute(...)"
+  since_version: "2.0"
+  source_url: https://docs.sqlalchemy.org/en/20/changelog/migration_20.html
+- subject: sqlalchemy.ext.declarative.declarative_base
+  status: moved
+  replacement: sqlalchemy.orm.declarative_base
+  since_version: "2.0"
+  source_url: https://docs.sqlalchemy.org/en/20/changelog/migration_20.html
+- subject: sqlalchemy.orm.Query.select_entity_from
+  status: removed
+  since_version: "2.0"
+  source_url: https://docs.sqlalchemy.org/en/20/changelog/migration_20.html
+
+# --- fastapi (source: lifespan events page; no version stated there) ---
+- subject: fastapi.FastAPI.on_event
+  status: deprecated
+  replacement: "lifespan parameter"
+  source_url: https://fastapi.tiangolo.com/advanced/events/
